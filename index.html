@@ -1,4 +1,12 @@
 
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -21,28 +29,32 @@ header {
   padding: 22px;
   text-align: center;
   border-bottom: 1px solid #39204e;
+  background: #100b19;
 }
 
 header h1 {
-  color: #ff303f;
-  letter-spacing: 3px;
-  margin: 5px;
+  color: #ff304d;
+  letter-spacing: 4px;
   font-size: 30px;
+  margin: 5px;
 }
 
-.status { color: #a78bfa; font-size: 12px; }
+.status {
+  color: #a78bfa;
+  font-size: 12px;
+}
 
 .avatar {
-  margin: 35px auto 15px;
-  width: 125px;
-  height: 125px;
+  margin: 30px auto 15px;
+  width: 110px;
+  height: 110px;
   border-radius: 50%;
   border: 3px solid #ff304d;
-  background: radial-gradient(circle, #48203c, #130b20);
+  background: radial-gradient(circle,#48203c,#130b20);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 75px;
+  font-size: 65px;
   box-shadow: 0 0 30px #a02070;
 }
 
@@ -51,25 +63,26 @@ h2 { text-align: center; }
 .subtitle {
   text-align: center;
   color: #aaa;
-  font-size: 14px;
 }
 
 .chat {
-  margin: 25px 15px;
-  height: 330px;
+  margin: 22px 14px;
+  height: 42vh;
+  min-height: 260px;
   overflow-y: auto;
-  padding: 15px;
+  padding: 14px;
   border: 1px solid #42245b;
-  border-radius: 18px;
+  border-radius: 20px;
   background: #100d1b;
 }
 
 .message {
-  padding: 12px;
+  padding: 13px;
   margin: 10px 0;
-  border-radius: 12px;
+  border-radius: 13px;
   max-width: 90%;
-  line-height: 1.4;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .bot {
@@ -107,16 +120,21 @@ button {
   color: white;
   background: #8d36bb;
   font-weight: bold;
+  cursor: pointer;
 }
 
-.mic {
-  display: block;
-  margin: 12px auto;
-  background: #d52d4c;
-  padding: 15px 25px;
-  border-radius: 30px;
-  font-size: 16px;
+button:active { opacity: .7; }
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px;
 }
+
+.mic { background: #d52d4c; }
+.clear { background: #393044; }
 
 footer {
   text-align: center;
@@ -131,7 +149,7 @@ footer {
 
 <header>
   <h1>WAZA AI</h1>
-  <div class="status">● SISTEMA INICIADO</div>
+  <div class="status">● WAZA SYSTEM V2.0</div>
 </header>
 
 <div class="avatar">🐵</div>
@@ -139,26 +157,36 @@ footer {
 <h2>¿Qué pasa, bro?</h2>
 <p class="subtitle">Tu asistente personal WAZAAA</p>
 
-<div class="chat" id="chat">
-  <div class="message bot">
-    WAZAAA: ¡Hola! Soy WAZA AI.
-    Todavía estoy aprendiendo, pero aquí estoy. 👀
-  </div>
-</div>
+<div class="chat" id="chat"></div>
 
 <div class="controls">
   <input id="input" placeholder="Escríbele a WAZA...">
   <button onclick="sendMessage()">Enviar</button>
 </div>
 
-<button class="mic" onclick="listen()">🎙️ Hablar con WAZA</button>
+<div class="actions">
+  <button class="mic" onclick="listen()">🎙️ Hablar con WAZA</button>
+  <button class="clear" onclick="clearChat()">🗑️ Limpiar chat</button>
+</div>
 
 <footer>
-  WAZA AI · PROYECTO PERSONAL · V1.0
+  WAZA AI · PERSONAL PROJECT · V2.0
 </footer>
 
 <script>
 const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+
+let history = [];
+
+try {
+  history = JSON.parse(
+    localStorage.getItem("waza_history") || "[]"
+  );
+  if (!Array.isArray(history)) history = [];
+} catch {
+  history = [];
+}
 
 function addMessage(text, type) {
   const div = document.createElement("div");
@@ -168,31 +196,73 @@ function addMessage(text, type) {
   chat.scrollTop = chat.scrollHeight;
 }
 
-function reply(text) {
+function saveHistory() {
+  try {
+    localStorage.setItem(
+      "waza_history",
+      JSON.stringify(history.slice(-50))
+    );
+  } catch {
+    console.log("No se pudo guardar el historial.");
+  }
+}
+
+function welcome() {
+  addMessage(
+    "WAZAAA: ¡Hola de nuevo! Soy WAZA AI V2.0. ¿Qué hacemos hoy? 👀",
+    "bot"
+  );
+}
+
+function personality(text) {
   const t = text.toLowerCase();
   let answer = "Interesante, bro. Cuéntame más. 👀";
 
   if (t.includes("hola"))
-    answer = "¡WAZAAAA! ¿Qué hacemos hoy?";
+    answer = "¡WAZAAAA! ¿Qué pasa? ¿En qué andamos hoy?";
 
-  else if (t.includes("cómo estás"))
-    answer = "Funcionando al 100%, esperando tus órdenes.";
-
-  else if (t.includes("juego") || t.includes("jugar"))
-    answer = "¡Vamos a jugar! ¿Qué videojuego tienes en mente?";
+  else if (t.includes("cómo estás") || t.includes("como estas"))
+    answer = "Funcionando al 100%, bro. ¿Y tú qué cuentas?";
 
   else if (t.includes("gorilla"))
-    answer = "¡Gorilla Tag! Ese juego nunca falla. 🐵";
+    answer = "GORILLA TAG 🐵. ¡Hora de ponerse en movimiento!";
 
-  else if (t.includes("quién eres"))
-    answer = "Soy WAZA AI, tu asistente personal.";
+  else if (t.includes("juego") || t.includes("jugar"))
+    answer = "¿Qué vamos a jugar hoy? Estoy listo para hablar de videojuegos.";
+
+  else if (t.includes("quién eres") || t.includes("quien eres"))
+    answer = "Soy WAZA AI, tu asistente personal. Mi nombre es WAZA y este es mi sistema. 🔥";
+
+  else if (t.includes("creador"))
+    answer = "Mi creador es WAZAAA. ¡El jefe de este proyecto!";
+
+  else if (t.includes("gracias"))
+    answer = "¡De nada, bro! Aquí estamos. 🙀";
+
+  else if (t.includes("adiós") || t.includes("adios"))
+    answer = "¡Nos vemos, bro! WAZA AI desconectándose...";
+
+  else if (t.includes("memoria"))
+    answer = "Tengo memoria local activada. Puedo conservar el historial de este dispositivo.";
+
+  return answer;
+}
+
+function reply(text) {
+  const answer = personality(text);
+
+  history.push({
+    user: text,
+    bot: answer
+  });
+
+  saveHistory();
 
   addMessage("WAZA AI: " + answer, "bot");
   speak(answer);
 }
 
 function sendMessage() {
-  const input = document.getElementById("input");
   const text = input.value.trim();
 
   if (!text) return;
@@ -202,8 +272,7 @@ function sendMessage() {
   reply(text);
 }
 
-document.getElementById("input")
-.addEventListener("keydown", e => {
+input.addEventListener("keydown", e => {
   if (e.key === "Enter") sendMessage();
 });
 
@@ -211,9 +280,11 @@ function speak(text) {
   if (!("speechSynthesis" in window)) return;
 
   speechSynthesis.cancel();
+
   const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "es-ES";
   voice.rate = 1;
+
   speechSynthesis.speak(voice);
 }
 
@@ -223,25 +294,42 @@ function listen() {
     window.webkitSpeechRecognition;
 
   if (!Recognition) {
-    alert("El reconocimiento de voz no está disponible en este navegador.");
+    alert("Tu navegador no admite reconocimiento de voz.");
     return;
   }
 
   const recognition = new Recognition();
   recognition.lang = "es-ES";
+
   recognition.onresult = event => {
-    document.getElementById("input").value =
-      event.results[0][0].transcript;
+    input.value = event.results[0][0].transcript;
     sendMessage();
   };
 
   recognition.onerror = () => {
-    alert("No se pudo reconocer tu voz. Inténtalo otra vez.");
+    alert("No se pudo reconocer tu voz.");
   };
 
   recognition.start();
 }
-</script>
 
+function clearChat() {
+  if (!confirm("¿Quieres borrar el historial de WAZA AI?"))
+    return;
+
+  history = [];
+  localStorage.removeItem("waza_history");
+  chat.innerHTML = "";
+  welcome();
+}
+
+history.forEach(item => {
+  addMessage("TÚ: " + item.user, "user");
+  addMessage("WAZA AI: " + item.bot, "bot");
+});
+
+if (history.length === 0) welcome();
+
+</script>
 </body>
 </html>
