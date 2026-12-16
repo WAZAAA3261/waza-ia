@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090711">
+<title>WAZA AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #090711;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 22px;
+  text-align: center;
+  border-bottom: 1px solid #39204e;
+}
+
+header h1 {
+  color: #ff303f;
+  letter-spacing: 3px;
+  margin: 5px;
+  font-size: 30px;
+}
+
+.status { color: #a78bfa; font-size: 12px; }
+
+.avatar {
+  margin: 35px auto 15px;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  border: 3px solid #ff304d;
+  background: radial-gradient(circle, #48203c, #130b20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 75px;
+  box-shadow: 0 0 30px #a02070;
+}
+
+h2 { text-align: center; }
+
+.subtitle {
+  text-align: center;
+  color: #aaa;
+  font-size: 14px;
+}
+
+.chat {
+  margin: 25px 15px;
+  height: 330px;
+  overflow-y: auto;
+  padding: 15px;
+  border: 1px solid #42245b;
+  border-radius: 18px;
+  background: #100d1b;
+}
+
+.message {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 12px;
+  max-width: 90%;
+  line-height: 1.4;
+}
+
+.bot {
+  background: #29203c;
+  border-left: 3px solid #b65cff;
+}
+
+.user {
+  background: #54202e;
+  margin-left: auto;
+  border-right: 3px solid #ff304d;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #684080;
+  background: #171323;
+  color: white;
+  font-size: 15px;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  color: white;
+  background: #8d36bb;
+  font-weight: bold;
+}
+
+.mic {
+  display: block;
+  margin: 12px auto;
+  background: #d52d4c;
+  padding: 15px 25px;
+  border-radius: 30px;
+  font-size: 16px;
+}
+
+footer {
+  text-align: center;
+  color: #777;
+  padding: 20px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>WAZA AI</h1>
+  <div class="status">● SISTEMA INICIADO</div>
+</header>
+
+<div class="avatar">🐵</div>
+
+<h2>¿Qué pasa, bro?</h2>
+<p class="subtitle">Tu asistente personal WAZAAA</p>
+
+<div class="chat" id="chat">
+  <div class="message bot">
+    WAZAAA: ¡Hola! Soy WAZA AI.
+    Todavía estoy aprendiendo, pero aquí estoy. 👀
+  </div>
+</div>
+
+<div class="controls">
+  <input id="input" placeholder="Escríbele a WAZA...">
+  <button onclick="sendMessage()">Enviar</button>
+</div>
+
+<button class="mic" onclick="listen()">🎙️ Hablar con WAZA</button>
+
+<footer>
+  WAZA AI · PROYECTO PERSONAL · V1.0
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function reply(text) {
+  const t = text.toLowerCase();
+  let answer = "Interesante, bro. Cuéntame más. 👀";
+
+  if (t.includes("hola"))
+    answer = "¡WAZAAAA! ¿Qué hacemos hoy?";
+
+  else if (t.includes("cómo estás"))
+    answer = "Funcionando al 100%, esperando tus órdenes.";
+
+  else if (t.includes("juego") || t.includes("jugar"))
+    answer = "¡Vamos a jugar! ¿Qué videojuego tienes en mente?";
+
+  else if (t.includes("gorilla"))
+    answer = "¡Gorilla Tag! Ese juego nunca falla. 🐵";
+
+  else if (t.includes("quién eres"))
+    answer = "Soy WAZA AI, tu asistente personal.";
+
+  addMessage("WAZA AI: " + answer, "bot");
+  speak(answer);
+}
+
+function sendMessage() {
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage("TÚ: " + text, "user");
+  input.value = "";
+  reply(text);
+}
+
+document.getElementById("input")
+.addEventListener("keydown", e => {
+  if (e.key === "Enter") sendMessage();
+});
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "es-ES";
+  voice.rate = 1;
+  speechSynthesis.speak(voice);
+}
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    alert("El reconocimiento de voz no está disponible en este navegador.");
+    return;
+  }
+
+  const recognition = new Recognition();
+  recognition.lang = "es-ES";
+  recognition.onresult = event => {
+    document.getElementById("input").value =
+      event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = () => {
+    alert("No se pudo reconocer tu voz. Inténtalo otra vez.");
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
