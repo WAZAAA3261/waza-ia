@@ -213,11 +213,50 @@ function welcome() {
     "bot"
   );
 }
+// MEMORIA DE WAZA AI V3
+let wazaMemory = JSON.parse(
+  localStorage.getItem("waza_memory") || "[]"
+);
 
+function saveMemory(role, message) {
+  wazaMemory.push({
+    role: role,
+    message: message,
+    date: new Date().toISOString()
+  });
+
+  // Conservar los últimos 100 mensajes
+  wazaMemory = wazaMemory.slice(-100);
+
+  localStorage.setItem(
+    "waza_memory",
+    JSON.stringify(wazaMemory)
+  );
+}
+
+function remember(text) {
+  const lower = text.toLowerCase();
+
+  if (lower.includes("quien es tu creador")) {
+    return "Mi creador es WAZAAA.";
+  }
+
+  if (lower.includes("recuerdas nuestra conversacion")) {
+    if (wazaMemory.length > 0) {
+      return "¡Claro! Tengo guardados " +
+        wazaMemory.length +
+        " mensajes de nuestras conversaciones.";
+    }
+    return "Todavía no tengo recuerdos guardados.";
+  }
+
+  return null;
+}
 function personality(text) {
   const t = text.toLowerCase();
   let answer = "Interesante, bro. Cuéntame más. 👀";
-
+const memoryReply = remember(text);
+if (memoryReply) return memoryReply;
   if (t.includes("hola"))
     answer = "¡WAZAAAA! ¿Qué pasa? ¿En qué andamos hoy?";
 
@@ -257,21 +296,22 @@ function reply(text) {
   });
 
   saveHistory();
+  saveMemory("bot", answer);
 
   addMessage("WAZA AI: " + answer, "bot");
   speak(answer);
 }
-
 function sendMessage() {
   const text = input.value.trim();
 
   if (!text) return;
 
   addMessage("TÚ: " + text, "user");
+  saveMemory("user", text);
+
   input.value = "";
   reply(text);
 }
-
 input.addEventListener("keydown", e => {
   if (e.key === "Enter") sendMessage();
 });
