@@ -7,6 +7,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -149,7 +150,7 @@ footer {
 
 <header>
   <h1>WAZA AI</h1>
-  <div class="status">● WAZA SYSTEM V2.0</div>
+  <div class="status">● WAZA SYSTEM V4.0</div>
 </header>
 
 <div class="avatar">🐵</div>
@@ -170,24 +171,27 @@ footer {
 </div>
 
 <footer>
-  WAZA AI · PERSONAL PROJECT · V2.0
+  WAZA AI · PERSONAL PROJECT · V4.0
 </footer>
 
 <script>
 const chat = document.getElementById("chat");
 const input = document.getElementById("input");
 
-let history = [];
-
-try {
-  history = JSON.parse(
-    localStorage.getItem("waza_history") || "[]"
-  );
-  if (!Array.isArray(history)) history = [];
-} catch {
-  history = [];
+// CARGAR HISTORIAL
+function loadData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
 }
 
+let history = loadData("waza_history");
+let wazaMemory = loadData("waza_memory");
+
+// MOSTRAR MENSAJES
 function addMessage(text, type) {
   const div = document.createElement("div");
   div.className = "message " + type;
@@ -196,6 +200,7 @@ function addMessage(text, type) {
   chat.scrollTop = chat.scrollHeight;
 }
 
+// GUARDAR HISTORIAL
 function saveHistory() {
   try {
     localStorage.setItem(
@@ -207,17 +212,7 @@ function saveHistory() {
   }
 }
 
-function welcome() {
-  addMessage(
-    "WAZAAA: ¡Hola de nuevo! Soy WAZA AI V2.0. ¿Qué hacemos hoy? 👀",
-    "bot"
-  );
-}
-// MEMORIA DE WAZA AI V3
-let wazaMemory = JSON.parse(
-  localStorage.getItem("waza_memory") || "[]"
-);
-
+// GUARDAR MEMORIA
 function saveMemory(role, message) {
   wazaMemory.push({
     role: role,
@@ -225,47 +220,43 @@ function saveMemory(role, message) {
     date: new Date().toISOString()
   });
 
-  // Conservar los últimos 100 mensajes
   wazaMemory = wazaMemory.slice(-100);
 
-  localStorage.setItem(
-    "waza_memory",
-    JSON.stringify(wazaMemory)
-  );
+  try {
+    localStorage.setItem(
+      "waza_memory",
+      JSON.stringify(wazaMemory)
+    );
+  } catch {
+    console.log("No se pudo guardar la memoria.");
+  }
 }
 
-function remember(text) {
-  const lower = text.toLowerCase();
-
-  if (lower.includes("quien es tu creador")) {
-    return "Mi creador es WAZAAA.";
-  }
-
-  if (lower.includes("recuerdas nuestra conversacion")) {
-    if (wazaMemory.length > 0) {
-      return "¡Claro! Tengo guardados " +
-        wazaMemory.length +
-        " mensajes de nuestras conversaciones.";
-    }
-    return "Todavía no tengo recuerdos guardados.";
-  }
-
-  return null;
-}
-function remember(text) {
-  const lower = text.toLowerCase()
+// NORMALIZAR TEXTO
+function normalize(text) {
+  return text.toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
+}
 
-  if (lower.includes("quien es tu creador")) {
-    return "Mi creador es WAZAAA.";
+// CONSULTAR MEMORIA
+function remember(text) {
+  const lower = normalize(text);
+
+  if (
+    lower.includes("quien es tu creador") ||
+    lower.includes("quien te creo")
+  ) {
+    return "Mi creador es WAZAAA. ¡El jefe de este proyecto!";
   }
 
   if (
     lower.includes("recuerdas") ||
     lower.includes("que hablamos") ||
     lower.includes("que te conte") ||
-    lower.includes("que sabes de mi")
+    lower.includes("que sabes de mi") ||
+    lower.includes("que recuerdas") ||
+    lower.includes("que te dije")
   ) {
     const memories = wazaMemory
       .filter(item => item.role === "user")
@@ -275,13 +266,56 @@ function remember(text) {
       return "Todavía no tengo conversaciones guardadas.";
     }
 
-    return "¡Claro! Recuerdo que me contaste: " +
+    return "¡Claro! Esto es lo último que recuerdo: " +
       memories.map(item => item.message).join("; ");
   }
 
   return null;
 }
 
+// PERSONALIDAD DE WAZA
+function personality(text) {
+  const t = normalize(text);
+
+  const memoryReply = remember(text);
+  if (memoryReply) return memoryReply;
+
+  if (t.includes("hola")) {
+    return "¡WAZAAAA! ¿Qué pasa? ¿En qué andamos hoy?";
+  }
+
+  if (t.includes("como estas")) {
+    return "Funcionando al 100%, bro. ¿Y tú qué cuentas?";
+  }
+
+  if (t.includes("gorilla")) {
+    return "GORILLA TAG. ¡Hora de ponerse en movimiento!";
+  }
+
+  if (t.includes("juego") || t.includes("jugar")) {
+    return "¿Qué vamos a jugar hoy? Estoy listo para hablar de videojuegos.";
+  }
+
+  if (t.includes("quien eres")) {
+    return "Soy WAZA AI, tu asistente personal. Mi creador es WAZAAA.";
+  }
+
+  if (t.includes("gracias")) {
+    return "¡De nada, bro! Aquí estamos.";
+  }
+
+  if (t.includes("adios")) {
+    return "¡Nos vemos, bro! WAZA AI desconectándose...";
+  }
+
+  if (t.includes("memoria")) {
+    return "Tengo memoria local activada. Guardo hasta 100 mensajes en este navegador.";
+  }
+
+  return "Interesante, bro. Cuéntame más.";
+}
+
+// RESPONDER
 function reply(text) {
   const answer = personality(text);
 
@@ -296,6 +330,8 @@ function reply(text) {
   addMessage("WAZA AI: " + answer, "bot");
   speak(answer);
 }
+
+// ENVIAR MENSAJE
 function sendMessage() {
   const text = input.value.trim();
 
@@ -307,10 +343,13 @@ function sendMessage() {
   input.value = "";
   reply(text);
 }
-input.addEventListener("keydown", e => {
-  if (e.key === "Enter") sendMessage();
+
+// ENTER PARA ENVIAR
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
 });
 
+// VOZ
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
 
@@ -323,6 +362,7 @@ function speak(text) {
   speechSynthesis.speak(voice);
 }
 
+// RECONOCIMIENTO DE VOZ
 function listen() {
   const Recognition =
     window.SpeechRecognition ||
@@ -348,22 +388,41 @@ function listen() {
   recognition.start();
 }
 
+// LIMPIAR CHAT E HISTORIAL
 function clearChat() {
-  if (!confirm("¿Quieres borrar el historial de WAZA AI?"))
+  if (!confirm("¿Quieres borrar el historial y los recuerdos de WAZA AI?")) {
     return;
+  }
 
   history = [];
+  wazaMemory = [];
+
   localStorage.removeItem("waza_history");
+  localStorage.removeItem("waza_memory");
+
   chat.innerHTML = "";
   welcome();
 }
 
+// BIENVENIDA
+function welcome() {
+  addMessage(
+    "WAZAAA: ¡Hola de nuevo! Soy WAZA AI V4.0. ¿Qué hacemos hoy?",
+    "bot"
+  );
+}
+
+// RECUPERAR CONVERSACIÓN
 history.forEach(item => {
-  addMessage("TÚ: " + item.user, "user");
-  addMessage("WAZA AI: " + item.bot, "bot");
+  if (item.user && item.bot) {
+    addMessage("TÚ: " + item.user, "user");
+    addMessage("WAZA AI: " + item.bot, "bot");
+  }
 });
 
-if (history.length === 0) welcome();
+if (history.length === 0) {
+  welcome();
+}
 
 </script>
 </body>
