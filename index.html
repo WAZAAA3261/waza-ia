@@ -252,39 +252,34 @@ function remember(text) {
 
   return null;
 }
-function personality(text) {
-  const t = text.toLowerCase();
-  let answer = "Interesante, bro. Cuéntame más. 👀";
-const memoryReply = remember(text);
-if (memoryReply) return memoryReply;
-  if (t.includes("hola"))
-    answer = "¡WAZAAAA! ¿Qué pasa? ¿En qué andamos hoy?";
+function remember(text) {
+  const lower = text.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 
-  else if (t.includes("cómo estás") || t.includes("como estas"))
-    answer = "Funcionando al 100%, bro. ¿Y tú qué cuentas?";
+  if (lower.includes("quien es tu creador")) {
+    return "Mi creador es WAZAAA.";
+  }
 
-  else if (t.includes("gorilla"))
-    answer = "GORILLA TAG 🐵. ¡Hora de ponerse en movimiento!";
+  if (
+    lower.includes("recuerdas") ||
+    lower.includes("que hablamos") ||
+    lower.includes("que te conte") ||
+    lower.includes("que sabes de mi")
+  ) {
+    const memories = wazaMemory
+      .filter(item => item.role === "user")
+      .slice(-5);
 
-  else if (t.includes("juego") || t.includes("jugar"))
-    answer = "¿Qué vamos a jugar hoy? Estoy listo para hablar de videojuegos.";
+    if (memories.length === 0) {
+      return "Todavía no tengo conversaciones guardadas.";
+    }
 
-  else if (t.includes("quién eres") || t.includes("quien eres"))
-    answer = "Soy WAZA AI, tu asistente personal. Mi nombre es WAZA y este es mi sistema. 🔥";
+    return "¡Claro! Recuerdo que me contaste: " +
+      memories.map(item => item.message).join("; ");
+  }
 
-  else if (t.includes("creador"))
-    answer = "Mi creador es WAZAAA. ¡El jefe de este proyecto!";
-
-  else if (t.includes("gracias"))
-    answer = "¡De nada, bro! Aquí estamos. 🙀";
-
-  else if (t.includes("adiós") || t.includes("adios"))
-    answer = "¡Nos vemos, bro! WAZA AI desconectándose...";
-
-  else if (t.includes("memoria"))
-    answer = "Tengo memoria local activada. Puedo conservar el historial de este dispositivo.";
-
-  return answer;
+  return null;
 }
 
 function reply(text) {
