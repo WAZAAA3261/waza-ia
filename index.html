@@ -362,7 +362,6 @@ function speak(text) {
   speechSynthesis.speak(voice);
 }
 
-// RECONOCIMIENTO DE VOZ
 function listen() {
   const Recognition =
     window.SpeechRecognition ||
@@ -374,15 +373,19 @@ function listen() {
   }
 
   const recognition = new Recognition();
-  recognition.lang = "es-ES";
+  recognition.lang = "es-MX";
+
+  recognition.onstart = () => {
+    alert("WAZA está escuchando.");
+  };
 
   recognition.onresult = event => {
     input.value = event.results[0][0].transcript;
     sendMessage();
   };
 
-  recognition.onerror = () => {
-    alert("No se pudo reconocer tu voz.");
+  recognition.onerror = event => {
+    alert("Error del micrófono: " + event.error);
   };
 
   recognition.start();
